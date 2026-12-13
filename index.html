@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Dipak Prajapati - Robotics, Engineering, Technology and Innovation">
+<title>Dipak Prajapati | Robotics & Innovation</title>
+<style>
+:root {
+  --bg: #080d16;
+  --bg2: #101a28;
+  --card: #142235;
+  --white: #f7f8fb;
+  --platinum: #d5dbe4;
+  --silver: #aeb9c8;
+  --muted: #8997a9;
+  --blue: #9dbbd7;
+  --accent: #ffd166;
+  --green: #06d6a0;
+  --pink: #ef476f;
+  --border: rgba(213,219,228,.17);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+body {
+  background: var(--bg); color: var(--white);
+  font-family: Inter, Arial, sans-serif; line-height: 1.7; overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+.container { width: min(1160px, 90%); margin: auto; }
+section { padding: 100px 0; position: relative; }
+.section-label {
+  color: var(--blue); letter-spacing: 3px; font-size: 12px;
+  font-weight: 800; text-transform: uppercase;
+}
+.section-title { font-size: clamp(35px, 5vw, 55px); line-height: 1.1; letter-spacing: -2px; margin: 15px 0; }
+.section-title span { color: var(--platinum); }
+.section-description { color: var(--muted); max-width: 680px; margin-bottom: 35px; }
+.alt { background: #ffffff05; border-block: 1px solid var(--border); }
+
+/* Fancy extras */
+#progress {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--green), var(--pink));
+  z-index: 200;
+}
+#glow {
+  position: fixed; top: 0; left: 0; width: 320px; height: 320px; margin: -160px 0 0 -160px;
+  border-radius: 50%; pointer-events: none; z-index: 1;
+  background: radial-gradient(circle, rgba(157,187,215,.10), transparent 65%);
+}
+@media (hover: none) { #glow { display: none; } }
+#heroCanvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+}
+.hero > .container { position: relative; z-index: 1; }
+#toast {
+  position: fixed; left: 50%; bottom: 25px; transform: translateX(-50%) translateY(120px);
+  background: var(--card); border: 1px solid var(--accent); color: var(--white);
+  padding: 12px 20px; border-radius: 12px; z-index: 300; transition: transform .4s;
+  max-width: 90%; text-align: center;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+.confetti {
+  position: fixed; top: -20px; width: 10px; height: 14px; z-index: 400; pointer-events: none;
+  animation: fall linear forwards;
+}
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+/* INTRO */
+#intro {
+  position: fixed; inset: 0; z-index: 999;
+  background: radial-gradient(circle at 50% 40%, #1b3350, #080d16 70%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 20px; transition: opacity .8s, visibility .8s;
+}
+#intro.hide { opacity: 0; visibility: hidden; }
+#intro .big-robot { font-size: 80px; animation: bounce 1.2s ease-in-out infinite; }
+#intro h1 { font-size: clamp(34px, 6vw, 64px); letter-spacing: -2px; margin: 15px 0 5px; }
+#intro h1 span { color: var(--accent); }
+#intro p { color: var(--silver); max-width: 560px; margin-bottom: 25px; }
+#intro .typed { color: var(--green); font-family: monospace; min-height: 28px; }
+#skipIntro {
+  margin-top: 25px; padding: 13px 28px; border-radius: 12px; border: none;
+  background: var(--accent); color: #080d16; font-weight: 800; font-size: 16px;
+}
+@keyframes bounce { 50% { transform: translateY(-14px) rotate(-4deg); } }
+
+/* NAV */
+header {
+  position: fixed; z-index: 100; width: 100%; top: 0;
+  background: rgba(8,13,22,.88); backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+nav { height: 75px; display: flex; justify-content: space-between; align-items: center; }
+.logo { font-size: 22px; font-weight: 900; letter-spacing: 2px; }
+.logo span { color: var(--accent); }
+.nav-links { display: flex; gap: 20px; list-style: none; }
+.nav-links a { color: var(--silver); font-size: 14px; transition: .3s; }
+.nav-links a:hover { color: white; }
+.nav-tools { display: flex; align-items: center; gap: 8px; }
+.menu-btn {
+  display: none; background: transparent; border: 1px solid var(--border);
+  color: white; padding: 8px 12px; border-radius: 8px;
+}
+.tool-btn {
+  background: transparent; border: 1px solid var(--border); color: white;
+  padding: 6px 12px; border-radius: 20px; font-size: 13px;
+}
+
+/* HERO */
+.hero {
+  min-height: 100vh; display: flex; align-items: center; padding-top: 120px;
+  background:
+    radial-gradient(circle at 80% 20%, #28415c44, transparent 35%),
+    radial-gradient(circle at 10% 80%, #253c5540, transparent 35%);
+  overflow: hidden;
+}
+.hero-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 50px; align-items: center; }
+.hero h1 { font-size: clamp(48px, 7vw, 85px); line-height: 1.02; letter-spacing: -5px; margin: 25px 0; }
+.hero h1 span { display: block; color: var(--platinum); }
+.hero-text { max-width: 620px; color: var(--silver); font-size: 17px; margin-bottom: 22px; }
+.rotator { color: var(--accent); font-weight: 700; font-size: 20px; min-height: 30px; }
+.hero-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.btn {
+  padding: 12px 20px; border: 1px solid var(--border); border-radius: 10px;
+  display: inline-block; font-weight: 700; transition: .3s; background: transparent; color: white;
+}
+.btn:hover { transform: translateY(-4px); border-color: white; }
+.btn-primary { background: var(--platinum); color: #0a111b; }
+.hero-tags { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 30px; }
+.tag {
+  border: 1px solid var(--border); padding: 6px 12px; border-radius: 30px;
+  color: var(--silver); font-size: 12px;
+}
+.robot-area { display: grid; place-items: center; min-height: 430px; position: relative; }
+.orbit {
+  position: absolute; width: 340px; height: 340px;
+  border: 1px solid #9dbbd733; border-radius: 50%; animation: rotate 30s linear infinite;
+}
+.orbit:after {
+  content: ""; position: absolute; width: 10px; height: 10px;
+  background: var(--accent); border-radius: 50%;
+  top: 40px; left: 40px; box-shadow: 0 0 20px var(--accent);
+}
+@keyframes rotate { to { transform: rotate(360deg); } }
+.robot-card {
+  width: 290px; padding: 35px 20px; text-align: center;
+  background: linear-gradient(145deg,#26394f,#101a28);
+  border: 1px solid var(--border); border-radius: 25px;
+  box-shadow: 0 30px 80px #0008; z-index: 2;
+}
+.robot { animation: float 4s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-12px); } }
+.robot-head {
+  width: 105px; height: 82px; background: linear-gradient(145deg,#f5f7fa,#9baabd);
+  border: 5px solid #62748a; border-radius: 25px; margin: auto; position: relative;
+}
+.robot-head:before, .robot-head:after {
+  content: ""; position: absolute; top: 27px; width: 12px; height: 12px;
+  background: #172b40; border-radius: 50%; box-shadow: 0 0 12px #9dc5eb;
+}
+.robot-head:before { left: 20px; }
+.robot-head:after { right: 20px; }
+.robot-neck { height: 15px; width: 25px; background: #8999ad; margin: auto; }
+.robot-body {
+  height: 70px; width: 90px; background: linear-gradient(145deg,#dce3ec,#8798ad);
+  border: 4px solid #687a8f; border-radius: 17px; margin: auto;
+  display: grid; place-items: center; color: #172638; font-weight: 900; font-size: 20px;
+}
+.robot-legs { display: flex; justify-content: center; gap: 25px; }
+.robot-legs i { width: 17px; height: 25px; background: #8999ad; border-radius: 0 0 8px 8px; }
+.robot-caption { margin-top: 20px; color: var(--blue); font-size: 12px; letter-spacing: 3px; font-weight: bold; }
+
+/* STATS */
+.stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-top: 40px; }
+.stat {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px; text-align: center;
+}
+.stat b { display: block; font-size: 38px; color: var(--accent); }
+.stat span { color: var(--muted); font-size: 13px; }
+
+/* PANELS */
+.about-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 20px; }
+.panel {
+  background: linear-gradient(145deg,#172638,#0e1724);
+  border: 1px solid var(--border); padding: 28px; border-radius: 18px;
+}
+.panel p { color: var(--muted); margin-top: 15px; }
+.profile-list { display: grid; gap: 15px; margin-top: 20px; }
+.profile-row {
+  display: flex; justify-content: space-between; gap: 15px;
+  border-bottom: 1px solid var(--border); padding-bottom: 10px; font-size: 14px;
+}
+.profile-row span { color: var(--muted); }
+.profile-row b { text-align: right; color: var(--platinum); }
+.values { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-top: 20px; }
+.value { background: var(--bg2); padding: 20px; border: 1px solid var(--border); border-radius: 14px; }
+.value h3 { color: var(--platinum); font-size: 20px; }
+.value p { color: var(--muted); font-size: 12px; }
+
+/* FEATURED */
+.featured {
+  background: linear-gradient(145deg,#172638,#0d1724);
+  border: 1px solid var(--border); padding: 30px; border-radius: 22px;
+}
+.featured h3 { font-size: 28px; margin: 10px 0; }
+.featured p { color: var(--muted); margin: 12px 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
+.chip {
+  border: 1px solid var(--border); padding: 5px 10px; border-radius: 7px;
+  color: var(--silver); font-size: 12px;
+}
+.challenge-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-top: 18px; }
+.challenge {
+  border: 1px solid var(--border); padding: 12px; border-radius: 9px;
+  color: var(--silver); font-size: 13px;
+}
+
+/* PROJECTS */
+.project-filters { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 25px; }
+.filter-btn {
+  padding: 8px 15px; background: transparent; border: 1px solid var(--border);
+  color: var(--silver); border-radius: 30px;
+}
+.filter-btn.active, .filter-btn:hover { background: var(--platinum); color: #080d16; }
+.project-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.project-card {
+  background: linear-gradient(145deg,#172638,#0e1724);
+  border: 1px solid var(--border); padding: 24px; border-radius: 17px;
+  transition: .3s; min-height: 230px; display: flex; flex-direction: column; cursor: pointer;
+}
+.project-card:hover { transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 20px 40px #0005; }
+.project-card[hidden] { display: none; }
+.project-icon { font-size: 30px; margin-bottom: 20px; }
+.project-card h3 { margin-bottom: 8px; }
+.project-card p { color: var(--muted); font-size: 14px; flex: 1; }
+.more { color: var(--accent); font-size: 13px; margin-top: 10px; }
+
+/* MODAL */
+#modal {
+  position: fixed; inset: 0; background: #000a; z-index: 500;
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+#modal.open { display: flex; }
+.modal-box {
+  background: var(--bg2); border: 1px solid var(--accent); border-radius: 20px;
+  padding: 30px; max-width: 540px; width: 100%; position: relative;
+}
+.modal-box h3 { font-size: 26px; margin: 10px 0; }
+.modal-box p { color: var(--silver); margin-top: 10px; }
+.modal-close {
+  position: absolute; top: 12px; right: 14px; background: transparent;
+  border: none; color: white; font-size: 22px;
+}
+
+/* IDEAS */
+.idea-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 15px; }
+.idea-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 16px;
+  padding: 23px; transition: .3s;
+}
+.idea-card:hover { transform: translateY(-5px); border-color: var(--blue); }
+.idea-card small { color: var(--blue); letter-spacing: 2px; }
+.idea-card h3 { margin: 12px 0; }
+.idea-card p { color: var(--muted); font-size: 14px; }
+
+/* SENSOR LAB */
+.lab-box {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 20px; padding: 26px;
+}
+.lab-box input[type=range] { width: 100%; accent-color: var(--accent); margin: 15px 0; }
+.radar {
+  position: relative; height: 90px; border-radius: 12px; background: #091321;
+  border: 1px solid var(--border); overflow: hidden; margin-top: 10px;
+}
+.radar .bot {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  width: 26px; height: 26px; border-radius: 6px; background: var(--platinum);
+}
+.radar .obj {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 14px; height: 50px; background: var(--pink); border-radius: 4px; transition: left .3s;
+}
+.radar .beam {
+  position: absolute; left: 44px; top: 50%; height: 2px; background: var(--green);
+  transform: translateY(-50%); transition: width .3s;
+}
+.sensor-out { margin-top: 15px; color: var(--silver); font-size: 15px; }
+.sensor-out b { color: var(--accent); }
+
+/* SKILLS */
+.skills-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+.skill {
+  padding: 22px; background: linear-gradient(145deg,#172638,#0e1724);
+  border: 1px solid var(--border); border-radius: 15px;
+}
+.skill-icon { font-size: 25px; }
+.skill h3 { margin: 10px 0 5px; }
+.skill p { color: var(--muted); font-size: 13px; }
+.skill-bar { height: 8px; background: #0b1522; border-radius: 6px; margin-top: 12px; overflow: hidden; }
+.skill-bar div { height: 100%; width: 0; background: linear-gradient(90deg,var(--blue),var(--green)); transition: width 1.2s; }
+
+/* GLOSSARY */
+.gloss-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+.gloss {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px; cursor: pointer; transition: .3s; min-height: 120px;
+}
+.gloss:hover { border-color: var(--green); }
+.gloss h3 { color: var(--platinum); font-size: 18px; }
+.gloss p { color: var(--muted); font-size: 14px; margin-top: 8px; display: none; }
+.gloss.open p { display: block; }
+
+/* JOURNEY */
+.timeline { border-left: 1px solid var(--border); padding-left: 28px; margin-left: 10px; }
+.timeline-item { position: relative; padding-bottom: 28px; }
+.timeline-item:before {
+  content: ""; position: absolute; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--accent); left: -34px; top: 8px;
+}
+.timeline-item small { color: var(--blue); letter-spacing: 2px; }
+.timeline-item p { color: var(--muted); font-size: 14px; }
+
+/* GAME */
+.game-box {
+  background: linear-gradient(145deg,#172638,#0c1521);
+  border: 1px solid var(--border); border-radius: 20px; padding: 22px;
+}
+.game-info { display: flex; justify-content: space-between; gap: 15px; flex-wrap: wrap; margin-bottom: 15px; color: var(--silver); }
+.game-info b { color: var(--accent); }
+canvas {
+  width: 100%; display: block; background: #091321;
+  border: 1px solid var(--border); border-radius: 12px; touch-action: manipulation;
+}
+.game-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px; }
+.game-buttons button {
+  padding: 10px 17px; border: 1px solid var(--border); border-radius: 9px;
+  background: var(--accent); color: #080d16; font-weight: bold;
+}
+.game-buttons .secondary { background: transparent; color: white; }
+.lesson-box {
+  margin-top: 15px; padding: 16px; border-radius: 12px;
+  background: #0b1522; border: 1px solid var(--border); min-height: 70px; color: var(--silver); font-size: 14px;
+}
+.lesson-box b { color: var(--green); }
+.achievement-box { display: grid; grid-template-columns: .7fr 1.3fr; gap: 15px; margin-top: 15px; }
+.achievement { background: #0b1522; border: 1px solid var(--border); padding: 17px; border-radius: 12px; }
+.achievement p { color: var(--muted); font-size: 13px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.badge { border: 1px solid var(--border); padding: 5px 10px; border-radius: 30px; font-size: 12px; color: var(--muted); }
+.badge.unlocked { color: white; border-color: var(--accent); background: #ffd16622; }
+
+/* QUIZ */
+.quiz-box {
+  margin-top: 20px; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 18px; padding: 24px;
+}
+.quiz-bar { height: 6px; background: #0b1522; border-radius: 6px; overflow: hidden; margin-bottom: 18px; }
+.quiz-bar div { height: 100%; width: 0; background: var(--green); transition: width .4s; }
+.quiz-q { font-size: 20px; margin-bottom: 15px; }
+.quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quiz-opts button {
+  padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: #0b1522; color: var(--white); text-align: left;
+}
+.quiz-opts button:hover { border-color: var(--blue); }
+.quiz-opts button.right { background: #06d6a033; border-color: var(--green); }
+.quiz-opts button.wrong { background: #ef476f33; border-color: var(--pink); }
+.quiz-feedback { margin-top: 12px; color: var(--silver); min-height: 24px; }
+.quiz-result { text-align: center; padding: 30px 10px; }
+.quiz-result h3 { font-size: 30px; color: var(--accent); }
+
+/* VISION */
+.vision {
+  padding: 45px; border: 1px solid var(--border); border-radius: 22px;
+  background: radial-gradient(circle at 90% 10%,#55789b33,transparent 40%),#142235;
+}
+.vision h2 { font-size: clamp(35px,5vw,55px); line-height: 1.1; margin: 15px 0; }
+.vision p { color: var(--muted); max-width: 750px; }
+
+/* CONTACT */
+.contact-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 15px; }
+.contact-card { background: var(--bg2); border: 1px solid var(--border); padding: 22px; border-radius: 14px; }
+.contact-card p { color: var(--muted); font-size: 14px; }
+.contact-card a { color: var(--blue); display: inline-block; margin-top: 10px; overflow-wrap: anywhere; }
+footer { border-top: 1px solid var(--border); padding: 25px 0; color: var(--muted); font-size: 13px; }
+.footer-inner { display: flex; justify-content: space-between; gap: 15px; flex-wrap: wrap; }
+
+/* ANIMATIONS */
+.reveal { opacity: 0; transform: translateY(20px); transition: .7s; }
+.reveal.show { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  *, *:before, *:after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* RESPONSIVE */
+@media(max-width:900px) {
+  .hero-grid, .about-grid { grid-template-columns: 1fr; }
+  .robot-area { min-height: 390px; }
+  .project-grid { grid-template-columns: repeat(2,1fr); }
+  .idea-grid, .skills-grid, .gloss-grid { grid-template-columns: repeat(2,1fr); }
+  .stats { grid-template-columns: repeat(2,1fr); }
+}
+@media(max-width:650px) {
+  section { padding: 75px 0; }
+  .menu-btn { display: block; }
+  .nav-links {
+    display: none; position: absolute; top: 75px; left: 0; width: 100%;
+    padding: 22px; background: #0d1724; flex-direction: column; gap: 15px;
+  }
+  .nav-links.open { display: flex; }
+  .hero h1 { letter-spacing: -3px; }
+  .project-grid, .idea-grid, .skills-grid, .gloss-grid, .contact-grid { grid-template-columns: 1fr; }
+  .values { grid-template-columns: repeat(2,1fr); }
+  .challenge-grid, .achievement-box, .quiz-opts { grid-template-columns: 1fr; }
+  .vision { padding: 25px; }
+  .tool-btn { padding: 6px 9px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="glow"></div>
+<div id="toast"></div>
+<div id="modal">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="section-label" id="modalIcon"></div>
+    <h3 id="modalTitle"></h3>
+    <p id="modalDesc"></p>
+    <p><b style="color:var(--platinum)">What I learned:</b> <span id="modalLearn"></span></p>
+    <p><b style="color:var(--platinum)">Tech used:</b> <span id="modalTech"></span></p>
+  </div>
+</div>
+
+<!-- INTRO -->
+<div id="intro">
+  <div class="big-robot">🤖</div>
+  <h1>Hi, I'm <span>Dipak!</span></h1>
+  <p>Welcome to my robot lab. Explore my projects, test a real sensor, play RoboDino and learn robotics while you have fun.</p>
+  <div class="typed" id="typed"></div>
+  <button id="skipIntro">Enter the Lab ▶</button>
+</div>
+
+<header>
+  <nav class="container">
+    <a href="#home" class="logo">DIPAK<span>.</span></a>
+    <div class="nav-tools">
+      <button class="tool-btn" id="themeBtn" title="Change accent color (T)">🎨 Color</button>
+      <button class="tool-btn" id="soundBtn" title="Sound (M)">🔊 Sound</button>
+      <button class="menu-btn" id="menuBtn">☰</button>
+    </div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#about">About</a></li>
+      <li><a href="#robofest">Robofest</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#lab">Sensor Lab</a></li>
+      <li><a href="#ideas">Ideas</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#glossary">Glossary</a></li>
+      <li><a href="#game">Game</a></li>
+      <li><a href="#quiz">Quiz</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <canvas id="heroCanvas"></canvas>
+  <div class="container hero-grid">
+    <div>
+      <div class="section-label">ROBOTICS · TECHNOLOGY · INNOVATION</div>
+      <h1>Hello, I'm <span>Dipak Prajapati.</span></h1>
+      <div class="rotator" id="rotator"></div>
+      <p class="hero-text">
+        A student, robotics enthusiast and future engineer. I love exploring technology,
+        understanding how things work, building projects and turning creative ideas into
+        real-world solutions. Fun fact: my robots have more opinions than I do. 😄
+      </p>
+      <div class="hero-buttons">
+        <a href="#projects" class="btn btn-primary">Explore My Work ↗</a>
+        <a href="#game" class="btn">Play RoboDino 🦖</a>
+        <a href="#lab" class="btn">Try the Sensor Lab 📡</a>
+      </div>
+      <div class="hero-tags">
+        <span class="tag">Robotics</span>
+        <span class="tag">Electronics</span>
+        <span class="tag">Programming</span>
+        <span class="tag">AI & Computer Vision</span>
+        <span class="tag">3D Printing</span>
+      </div>
+    </div>
+    <div class="robot-area">
+      <div class="orbit"></div>
+      <div class="robot-card">
+        <div class="robot">
+          <div class="robot-head"></div>
+          <div class="robot-neck"></div>
+          <div class="robot-body">DP</div>
+          <div class="robot-legs"><i></i><i></i></div>
+        </div>
+        <div class="robot-caption">DREAM · DESIGN · BUILD</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container reveal">
+    <div class="section-label">01 / ABOUT ME</div>
+    <h2 class="section-title">The person behind <span>the projects.</span></h2>
+    <div class="about-grid">
+      <div class="panel">
+        <h3>My Story</h3>
+        <p>My name is Dipak Prajapati. I am a Class 9 student with a strong interest in science, technology, engineering and robotics.</p>
+        <p>My robotics journey started during school. Since then, I have been exploring electronics, sensors, motors, coding, mechanical design and 3D printing.</p>
+        <p>I enjoy practical learning: connecting components, testing ideas, designing parts, finding mistakes and improving my builds. Mistakes are just bugs that haven't been debugged yet. 🐛</p>
+        <p>My long-term ambition is to study robotics, work on intelligent and humanoid robots, and eventually build a technology company.</p>
+      </div>
+      <div class="panel">
+        <h3>Quick Profile</h3>
+        <div class="profile-list">
+          <div class="profile-row"><span>Name</span><b>Dipak Prajapati</b></div>
+          <div class="profile-row"><span>Education</span><b>Class 9</b></div>
+          <div class="profile-row"><span>Interest</span><b>Robotics</b></div>
+          <div class="profile-row"><span>Exploring</span><b>AI · Electronics · CAD</b></div>
+          <div class="profile-row"><span>Location</span><b>Gujarat, India</b></div>
+          <div class="profile-row"><span>Dream</span><b>Robotics Entrepreneur</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="values">
+      <div class="value"><h3>Build</h3><p>Learn by making.</p></div>
+      <div class="value"><h3>Test</h3><p>Understand by trying.</p></div>
+      <div class="value"><h3>Improve</h3><p>Learn from mistakes.</p></div>
+      <div class="value"><h3>Imagine</h3><p>Think beyond limits.</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b data-count="6">0</b><span>Projects & experiments</span></div>
+      <div class="stat"><b data-count="6">0</b><span>Skills in progress</span></div>
+      <div class="stat"><b data-count="6">0</b><span>Quiz questions</span></div>
+      <div class="stat"><b data-count="4">0</b><span>Game achievements</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROBOFEST -->
+<section id="robofest" class="alt">
+  <div class="container reveal">
+    <div class="section-label">02 / FEATURED PROJECT</div>
+    <h2 class="section-title">Robofest Gujarat <span>6.0</span></h2>
+    <p class="section-description">A team engineering project combining robotics, electronics, sensors, programming and mechanical design.</p>
+    <div class="featured">
+      <div class="section-label">AUTONOMOUS ROBOTICS</div>
+      <h3>Autonomous Driving Bot</h3>
+      <p>Our team is working on an autonomous driving robot using Raspberry Pi 4, camera-based vision, sensors and motor control. The project explores how a robot can understand a road environment and respond to different driving challenges.</p>
+      <div class="chips">
+        <span class="chip">Raspberry Pi 4</span>
+        <span class="chip">OpenCV</span>
+        <span class="chip">Camera Vision</span>
+        <span class="chip">Sensors</span>
+        <span class="chip">Motor Control</span>
+      </div>
+      <h3 style="font-size:19px;margin-top:25px">Project Challenge Areas</h3>
+      <div class="challenge-grid">
+        <div class="challenge">01 · Autonomous Lane Following</div>
+        <div class="challenge">02 · Traffic Signal Recognition</div>
+        <div class="challenge">03 · Dynamic Obstacle Avoidance</div>
+        <div class="challenge">04 · School Zone Speed Regulation</div>
+        <div class="challenge">05 · Road Sign Recognition</div>
+        <div class="challenge">06 · Autonomous Parking</div>
+        <div class="challenge">07 · Emergency Vehicle Priority</div>
+        <div class="challenge">08 · Mission Completion</div>
+      </div>
+      <p><b style="color:var(--platinum)">My learning contribution:</b> Builder-focused work, component understanding, assembly, wiring awareness and system integration.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container reveal">
+    <div class="section-label">03 / PROJECT ARCHIVE</div>
+    <h2 class="section-title">My <span>Projects & Experiments.</span></h2>
+    <p class="section-description">Click any project to see what I learned from it.</p>
+    <div class="project-filters">
+      <button class="filter-btn active" data-filter="all">All Projects</button>
+      <button class="filter-btn" data-filter="robotics">Robotics</button>
+      <button class="filter-btn" data-filter="electronics">Electronics</button>
+      <button class="filter-btn" data-filter="software">Software</button>
+      <button class="filter-btn" data-filter="design">Design</button>
+    </div>
+    <div class="project-grid" id="projectGrid">
+      <div class="project-card" data-category="robotics" data-id="0">
+        <div class="project-icon">🚗</div>
+        <h3>Autonomous Driving Bot</h3>
+        <p>A robot project exploring camera vision, road challenges, sensors and autonomous driving.</p>
+        <div class="chips"><span class="chip">Robofest</span><span class="chip">Raspberry Pi</span></div>
+        <div class="more">Click for details →</div>
+      </div>
+      <div class="project-card" data-category="electronics" data-id="1">
+        <div class="project-icon">🌱</div>
+        <h3>HYDROPOT</h3>
+        <p>A project exploring technology-assisted plant care and monitoring plant conditions.</p>
+        <div class="chips"><span class="chip">Electronics</span><span class="chip">Sensors</span></div>
+        <div class="more">Click for details →</div>
+      </div>
+      <div class="project-card" data-category="robotics" data-id="2">
+        <div class="project-icon">🤖</div>
+        <h3>HomeBot</h3>
+        <p>A humanoid-style robotics concept exploring movement, camera awareness and object interaction.</p>
+        <div class="chips"><span class="chip">Robotics</span><span class="chip">Servos</span></div>
+        <div class="more">Click for details →</div>
+      </div>
+      <div class="project-card" data-category="software" data-id="3">
+        <div class="project-icon">🖐</div>
+        <h3>Virtual Mouse</h3>
+        <p>An OpenCV learning project exploring hand tracking and camera-based computer interaction.</p>
+        <div class="chips"><span class="chip">Python</span><span class="chip">OpenCV</span></div>
+        <div class="more">Click for details →</div>
+      </div>
+      <div class="project-card" data-category="electronics" data-id="4">
+        <div class="project-icon">🔌</div>
+        <h3>Arduino Experiments</h3>
+        <p>Hands-on practice with LEDs, sensors, buzzers, LCD displays and motor drivers.</p>
+        <div class="chips"><span class="chip">Arduino</span><span class="chip">Circuits</span></div>
+        <div class="more">Click for details →</div>
+      </div>
+      <div class="project-card" data-category="design" data-id="5">
+        <div class="project-icon">🧩</div>
+        <h3>3D Printing & CAD</h3>
+        <p>Exploring Tinkercad, 3D modelling, printed fasteners, enclosures and mechanical prototypes.</p>
+        <div class="chips"><span class="chip">Bambu A1</span><span class="chip">Tinkercad</span></div>
+        <div class="more">Click for details →</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SENSOR LAB -->
+<section id="lab" class="alt">
+  <div class="container reveal">
+    <div class="section-label">04 / SENSOR LAB</div>
+    <h2 class="section-title">Ultrasonic <span>sensor simulator.</span></h2>
+    <p class="section-description">Move the slider to place an obstacle in front of the robot. Watch how the sensor measures distance using sound echoes.</p>
+    <div class="lab-box">
+      <label for="dist">Obstacle distance: <b id="distVal" style="color:var(--accent)">80</b> cm</label>
+      <input type="range" id="dist" min="5" max="200" value="80">
+      <div class="radar">
+        <div class="bot"></div>
+        <div class="beam" id="beam"></div>
+        <div class="obj" id="obj"></div>
+      </div>
+      <div class="sensor-out" id="sensorOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- IDEAS -->
+<section id="ideas">
+  <div class="container reveal">
+    <div class="section-label">05 / IDEA LAB</div>
+    <h2 class="section-title">Ideas for <span>the future.</span></h2>
+    <p class="section-description">Concepts I want to explore, research and possibly develop into real prototypes.</p>
+    <div class="idea-grid">
+      <div class="idea-card"><small>IDEA 001</small><h3>Humanoid Robots</h3><p>Robots that can understand instructions, move safely and assist people.</p></div>
+      <div class="idea-card"><small>IDEA 002</small><h3>Solar-Assisted Robot</h3><p>Exploring a robot concept combining rechargeable batteries with solar energy support.</p></div>
+      <div class="idea-card"><small>IDEA 003</small><h3>Robotics Learning Lab</h3><p>A beginner-friendly place where students learn by building and testing robots.</p></div>
+      <div class="idea-card"><small>IDEA 004</small><h3>Smart Plant Care</h3><p>Using affordable sensors to understand when plants need attention.</p></div>
+      <div class="idea-card"><small>IDEA 005</small><h3>AI Computer Vision</h3><p>Helping robots recognise objects and understand their surroundings.</p></div>
+      <div class="idea-card"><small>IDEA 006</small><h3>Modular Robot Parts</h3><p>Reusable 3D-printed brackets, mounts and fasteners for faster prototyping.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="alt">
+  <div class="container reveal">
+    <div class="section-label">06 / MY TOOLKIT</div>
+    <h2 class="section-title">Skills I'm <span>building.</span></h2>
+    <p class="section-description">I am continuously learning and improving my understanding of engineering fundamentals.</p>
+    <div class="skills-grid">
+      <div class="skill"><div class="skill-icon">⚙️</div><h3>Robotics</h3><p>Robot structures, mechanisms, movement and integration.</p><div class="skill-bar"><div data-w="70"></div></div></div>
+      <div class="skill"><div class="skill-icon">🔌</div><h3>Electronics</h3><p>Circuits, voltage, sensors, wiring and testing.</p><div class="skill-bar"><div data-w="65"></div></div></div>
+      <div class="skill"><div class="skill-icon">💻</div><h3>Programming</h3><p>Python, Arduino logic and problem solving.</p><div class="skill-bar"><div data-w="60"></div></div></div>
+      <div class="skill"><div class="skill-icon">📷</div><h3>Computer Vision</h3><p>OpenCV, camera input and image processing.</p><div class="skill-bar"><div data-w="50"></div></div></div>
+      <div class="skill"><div class="skill-icon">🧩</div><h3>CAD & 3D Printing</h3><p>Tinkercad, part design and rapid prototyping.</p><div class="skill-bar"><div data-w="60"></div></div></div>
+      <div class="skill"><div class="skill-icon">🧠</div><h3>Engineering Mindset</h3><p>Research, testing, teamwork and iteration.</p><div class="skill-bar"><div data-w="80"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- GLOSSARY -->
+<section id="glossary">
+  <div class="container reveal">
+    <div class="section-label">07 / ROBOT GLOSSARY</div>
+    <h2 class="section-title">Words every <span>robot builder knows.</span></h2>
+    <p class="section-description">Click a card to learn the meaning.</p>
+    <div class="gloss-grid">
+      <div class="gloss"><h3>🔌 Sensor</h3><p>A part that turns the real world (light, distance, heat) into signals a computer can read.</p></div>
+      <div class="gloss"><h3>💪 Actuator</h3><p>A part that makes movement happen, such as a motor, servo or solenoid.</p></div>
+      <div class="gloss"><h3>🧠 Microcontroller</h3><p>A small computer on one chip, like an Arduino, that runs a program to control a robot.</p></div>
+      <div class="gloss"><h3>🔄 Servo</h3><p>A motor that can be told to turn to an exact angle, often used for robot arms and legs.</p></div>
+      <div class="gloss"><h3>📡 LiDAR</h3><p>A sensor that uses laser pulses to build a 3D map of its surroundings.</p></div>
+      <div class="gloss"><h3>👁️ Computer Vision</h3><p>Teaching machines to understand images and video from cameras.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNEY -->
+<section id="journey" class="alt">
+  <div class="container reveal">
+    <div class="section-label">08 / MY JOURNEY</div>
+    <h2 class="section-title">Learning through <span>building.</span></h2>
+    <div class="timeline">
+      <div class="timeline-item"><small>THE BEGINNING</small><h3>Curiosity About Robotics</h3><p>Started exploring robotics and technology during school.</p></div>
+      <div class="timeline-item"><small>LEARNING BY DOING</small><h3>Arduino & Electronics</h3><p>Practised with circuits, LEDs, sensors, displays and motors.</p></div>
+      <div class="timeline-item"><small>MAKING IDEAS PHYSICAL</small><h3>CAD & 3D Printing</h3><p>Explored 3D modelling and printed parts for prototypes.</p></div>
+      <div class="timeline-item"><small>TEAM PROJECT</small><h3>Robofest Gujarat 6.0</h3><p>Working with a team on an autonomous driving robot.</p></div>
+      <div class="timeline-item"><small>NEXT CHAPTER</small><h3>Advanced Robotics Learning</h3><p>Building stronger foundations in electronics, mechanics, coding and AI.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="game">
+  <div class="container reveal">
+    <div class="section-label">09 / ROBO ARCADE</div>
+    <h2 class="section-title">RoboDino <span>Challenge.</span></h2>
+    <p class="section-description">Jump over obstacles, collect energy crystals and unlock achievements. Every hit or crystal teaches you a real robotics fact!</p>
+    <div class="game-box">
+      <div class="game-info">
+        <span>Score: <b id="score">0</b></span>
+        <span>Crystals: <b id="crystals">0</b></span>
+        <span>Level: <b id="level">1</b></span>
+        <span>Lives: <b id="lives">3</b> ❤️</span>
+      </div>
+      <canvas id="gameCanvas" width="900" height="290"></canvas>
+      <div class="game-buttons">
+        <button id="startBtn">▶ Start Game</button>
+        <button id="jumpBtn">↑ Jump</button>
+        <button class="secondary" id="restartBtn">↻ Restart</button>
+      </div>
+      <div class="lesson-box" id="lessonBox">
+        <b>Robot Lesson:</b> Hit an obstacle or grab a crystal to learn something new about robots!
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin-top:12px">
+        Controls: SPACE / UP ARROW to jump. On mobile, tap the game screen.
+      </p>
+      <div class="achievement-box">
+        <div class="achievement">
+          <p>PERSONAL BEST</p>
+          <h2 id="bestScore">0</h2>
+          <p>Total crystals: <b id="totalCrystals">0</b></p>
+        </div>
+        <div class="achievement">
+          <p>ACHIEVEMENTS</p>
+          <div class="badges" id="badges"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="alt">
+  <div class="container reveal">
+    <div class="section-label">10 / ROBOT QUIZ</div>
+    <h2 class="section-title">Test your <span>robot brain.</span></h2>
+    <p class="section-description">Answer all six questions. Every answer comes with a fun explanation.</p>
+    <div class="quiz-box">
+      <div class="quiz-bar"><div id="quizBar"></div></div>
+      <div id="quizBody">
+        <div class="quiz-q" id="quizQ"></div>
+        <div class="quiz-opts" id="quizOpts"></div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <div style="margin-top:15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <span style="color:var(--muted);font-size:13px" id="quizScore">Score: 0</span>
+          <button class="filter-btn" id="nextQ" disabled>Next Question →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISION -->
+<section id="vision">
+  <div class="container reveal">
+    <div class="vision">
+      <div class="section-label">11 / MY VISION</div>
+      <h2>Learn deeply.<br>Build something meaningful.</h2>
+      <p>My dream is to pursue advanced studies in robotics, explore artificial intelligence and humanoid robotics, and eventually create a technology company. I want to build useful technology that solves real problems and helps people.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="alt">
+  <div class="container reveal">
+    <div class="section-label">12 / CONNECT</div>
+    <h2 class="section-title">Let's connect through <span>technology.</span></h2>
+    <p class="section-description">Interested in robotics, engineering, innovation and sharing creative ideas.</p>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <h3>GitHub</h3>
+        <p>My code, experiments and future repositories.</p>
+        <a href="https://github.com/dipakprajapati260-creator" target="_blank" rel="noopener">Visit my GitHub ↗</a>
+      </div>
+      <div class="contact-card"><h3>My Interests</h3><p>Robotics · AI · Electronics · CAD · 3D Printing</p></div>
+      <div class="contact-card"><h3>Currently Learning</h3><p>Sensors, circuits, programming and robot integration.</p></div>
+      <div class="contact-card"><h3>Location</h3><p>Gujarat, India</p></div>
+    </div>
+    <p class="section-description" style="margin-top:25px;font-size:13px">Secret tip: type the Konami code (↑ ↑ ↓ ↓ ← → ← → B A) for a surprise.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <span>© <span id="year"></span> Dipak Prajapati. Built with curiosity.</span>
+    <span>ROBOTICS · TECHNOLOGY · INNOVATION</span>
+    <a href="#home">Back to top ↑</a>
+  </div>
+</footer>
+
+<script>
+/* ---------- SOUND (Web Audio, no files needed) ---------- */
+let audioCtx = null;
+let soundOn = true;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function beep(freq, dur = 0.12, type = "square", vol = 0.08, slideTo = null) {
+  if (!soundOn) return;
+  try {
+    const c = getAudio();
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, c.currentTime);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, c.currentTime + dur);
+    g.gain.setValueAtTime(vol, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(); o.stop(c.currentTime + dur);
+  } catch (e) {}
+}
+const SFX = {
+  jump: () => beep(300, 0.2, "square", 0.08, 700),
+  crystal: () => { beep(880, 0.08); setTimeout(() => beep(1320, 0.12), 80); },
+  hit: () => beep(200, 0.35, "sawtooth", 0.1, 60),
+  gameover: () => { beep(400, 0.2); setTimeout(() => beep(300, 0.2), 200); setTimeout(() => beep(200, 0.4), 400); },
+  click: () => beep(600, 0.05),
+  correct: () => { beep(523, 0.1); setTimeout(() => beep(784, 0.2), 100); },
+  wrong: () => beep(160, 0.3, "sawtooth", 0.1, 100),
+  win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.18), i * 120))
+};
+
+/* ---------- TOAST ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+/* ---------- SOUND BUTTON ---------- */
+const soundBtn = document.getElementById("soundBtn");
+function toggleSound() {
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? "🔊 Sound" : "🔇 Muted";
+  if (soundOn) SFX.click();
+  toast(soundOn ? "Sound on" : "Sound muted");
+}
+soundBtn.addEventListener("click", toggleSound);
+
+/* ---------- ACCENT COLOR SWITCHER ---------- */
+const accents = ["#ffd166", "#06d6a0", "#ef476f", "#9dbbd7", "#c77dff"];
+let accentIdx = 0;
+let ACC = "#ffd166";
+document.getElementById("themeBtn").addEventListener("click", () => {
+  accentIdx = (accentIdx + 1) % accents.length;
+  ACC = accents[accentIdx];
+  document.documentElement.style.setProperty("--accent", ACC);
+  SFX.click();
+  toast("New accent color! 🎨");
+});
+
+/* ---------- INTRO ---------- */
+const introLines = [
+  "> booting robot lab...",
+  "> loading sensors... OK",
+  "> charging crystals... OK",
+  "> welcome, human. 🤖"
+];
+const typedEl = document.getElementById("typed");
+let lineIdx = 0, charIdx = 0;
+function typeLine() {
+  if (lineIdx >= introLines.length) return;
+  const line = introLines[lineIdx];
+  if (charIdx <= line.length) {
+    typedEl.textContent = line.slice(0, charIdx++);
+    setTimeout(typeLine, 35);
+  } else {
+    lineIdx++; charIdx = 0;
+    setTimeout(typeLine, 350);
+  }
+}
+typeLine();
+
+const intro = document.getElementById("intro");
+let introClosed = false;
+function closeIntro() {
+  if (introClosed) return;
+  introClosed = true;
+  intro.classList.add("hide");
+  SFX.click();
+}
+document.getElementById("skipIntro").addEventListener("click", closeIntro);
+setTimeout(closeIntro, 6000);
+
+/* ---------- ROTATING TAGLINE ---------- */
+const taglines = ["Robotics. Electronics. AI.", "Learn by building.", "Dream. Design. Build.", "Mistakes = future upgrades."];
+let tIdx = 0;
+const rotatorEl = document.getElementById("rotator");
+rotatorEl.textContent = taglines[0];
+setInterval(() => {
+  tIdx = (tIdx + 1) % taglines.length;
+  rotatorEl.style.opacity = 0;
+  setTimeout(() => {
+    rotatorEl.textContent = taglines[tIdx];
+    rotatorEl.style.opacity = 1;
+  }, 300);
+}, 2600);
+rotatorEl.style.transition = "opacity .3s";
+
+/* ---------- MOBILE MENU ---------- */
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
+menuBtn.addEventListener("click", () => navLinks.classList.toggle("open"));
+navLinks.querySelectorAll("a").forEach(a => a.addEventListener("click", () => navLinks.classList.remove("open")));
+document.getElementById("year").textContent = new Date().getFullYear();
+
+/* ---------- SCROLL PROGRESS + CURSOR GLOW ---------- */
+const progressEl = document.getElementById("progress");
+window.addEventListener("scroll", () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progressEl.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + "%";
+}, { passive: true });
+
+const glow = document.getElementById("glow");
+window.addEventListener("pointermove", e => {
+  glow.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+});
+
+/* ---------- REVEAL, COUNTERS, SKILL BARS ---------- */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const el = entry.target;
+    el.classList.add("show");
+    el.querySelectorAll("[data-w]").forEach(b => b.style.width = b.dataset.w + "%");
+    el.querySelectorAll("[data-count]").forEach(c => {
+      const target = Number(c.dataset.count);
+      let n = 0;
+      const step = () => {
+        n++;
+        c.textContent = n;
+        if (n < target) setTimeout(step, 120);
+      };
+      step();
+    });
+    observer.unobserve(el);
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+/* ---------- HERO PARTICLE BACKGROUND ---------- */
+(function heroParticles() {
+  const hc = document.getElementById("heroCanvas");
+  const hx = hc.getContext("2d");
+  let dots = [];
+  function resize() {
+    hc.width = hc.offsetWidth;
+    hc.height = hc.offsetHeight;
+    dots = Array.from({ length: 70 }, () => ({
+      x: Math.random() * hc.width,
+      y: Math.random() * hc.height,
+      vx: (Math.random() - .5) * .4,
+      vy: (Math.random() - .5) * .4
+    }));
+  }
+  function draw() {
+    hx.clearRect(0, 0, hc.width, hc.height);
+    dots.forEach(d => {
+      d.x += d.vx; d.y += d.vy;
+      if (d.x < 0 || d.x > hc.width) d.vx *= -1;
+      if (d.y < 0 || d.y > hc.height) d.vy *= -1;
+      hx.fillStyle = "rgba(157,187,215,.6)";
+      hx.fillRect(d.x, d.y, 2, 2);
+    });
+    for (let i = 0; i < dots.length; i++) {
+      for (let j = i + 1; j < dots.length; j++) {
+        const dx = dots[i].x - dots[j].x, dy = dots[i].y - dots[j].y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 110) {
+          hx.strokeStyle = `rgba(157,187,215,${(1 - dist / 110) * .25})`;
+          hx.beginPath(); hx.moveTo(dots[i].x, dots[i].y); hx.lineTo(dots[j].x, dots[j].y); hx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  draw();
+})();
+
+/* ---------- PROJECT FILTERS + MODAL ---------- */
+const filterButtons = document.querySelectorAll(".filter-btn[data-filter]");
+const projectCards = document.querySelectorAll(".project-card");
+filterButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    filterButtons.forEach(b => b.classList.remove("active"));
+    button.classList.add("active");
+    const f = button.dataset.filter;
+    projectCards.forEach(card => { card.hidden = f !== "all" && card.dataset.category !== f; });
+    SFX.click();
+  });
+});
+
+const projectInfo = [
+  { title: "Autonomous Driving Bot", icon: "🚗", desc: "A robot that tries to understand a road using a camera and sensors, then drives safely.", learn: "Camera calibration, sensor fusion and how small errors in steering add up quickly.", tech: "Raspberry Pi, OpenCV, motor driver, camera" },
+  { title: "HYDROPOT", icon: "🌱", desc: "A plant-care idea that watches soil and environment conditions to know when a plant needs water.", learn: "How soil moisture sensors work and why calibrating them matters.", tech: "Arduino, moisture sensor, sensors" },
+  { title: "HomeBot", icon: "🤖", desc: "A humanoid-style robot concept that moves its joints and reacts to objects it sees.", learn: "Servo angles, balance and how joints must move together.", tech: "Servos, microcontroller, camera" },
+  { title: "Virtual Mouse", icon: "🖐", desc: "Control the computer cursor with hand movements seen through a webcam.", learn: "Hand landmark detection and smoothing jittery input.", tech: "Python, OpenCV" },
+  { title: "Arduino Experiments", icon: "🔌", desc: "A collection of small circuits with LEDs, buzzers, LCDs and motor drivers.", learn: "Reading datasheets, wiring carefully and testing one part at a time.", tech: "Arduino, breadboard, LCD, buzzer" },
+  { title: "3D Printing & CAD", icon: "🧩", desc: "Designing parts in Tinkercad and printing brackets, fasteners and enclosures.", learn: "Tolerances: a part that fits on screen may need a little gap to fit in real life.", tech: "Tinkercad, Bambu A1 printer" }
+];
+const modal = document.getElementById("modal");
+document.querySelectorAll(".project-card").forEach(card => {
+  card.addEventListener("click", () => {
+    const p = projectInfo[Number(card.dataset.id)];
+    document.getElementById("modalIcon").textContent = p.icon + " PROJECT";
+    document.getElementById("modalTitle").textContent = p.title;
+    document.getElementById("modalDesc").textContent = p.desc;
+    document.getElementById("modalLearn").textContent = p.learn;
+    document.getElementById("modalTech").textContent = p.tech;
+    modal.classList.add("open");
+    SFX.click();
+  });
+});
+function closeModal() { modal.classList.remove("open"); }
+document.getElementById("modalClose").addEventListener("click", closeModal);
+modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+/* ---------- SENSOR LAB ---------- */
+const distInput = document.getElementById("dist");
+const obj = document.getElementById("obj");
+const beam = document.getElementById("beam");
+const sensorOut = document.getElementById("sensorOut");
+const distVal = document.getElementById("distVal");
+function updateSensor() {
+  const d = Number(distInput.value);
+  distVal.textContent = d;
+  // The map is 90px tall and ~1100px wide on desktop, so keep the object inside the box.
+  const pct = 8 + (d / 200) * 80;
+  obj.style.left = pct + "%";
+  beam.style.width = (pct - 3) + "%";
+  // Sound travels about 0.0343 cm per microsecond. The echo travels there and back.
+  const echoUs = Math.round((2 * d) / 0.0343);
+  const verdict = d < 30 ? "⚠️ Obstacle! Robot brakes." : d < 80 ? "🟡 Getting close, slow down." : "🟢 Clear road, full speed!";
+  sensorOut.innerHTML =
+    `Echo time: <b>${echoUs} µs</b> &nbsp;|&nbsp; Robot says: ${verdict}<br>` +
+    `<span style="color:var(--muted);font-size:13px">Formula: distance = (echo time × speed of sound) ÷ 2. The robot does this math thousands of times per second.</span>`;
+}
+distInput.addEventListener("input", updateSensor);
+updateSensor();
+
+/* ---------- GLOSSARY ---------- */
+document.querySelectorAll(".gloss").forEach(g => {
+  g.addEventListener("click", () => { g.classList.toggle("open"); SFX.click(); });
+});
+
+/* ---------- ROBODINO GAME ---------- */
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const scoreDisplay = document.getElementById("score");
+const crystalDisplay = document.getElementById("crystals");
+const levelDisplay = document.getElementById("level");
+const livesDisplay = document.getElementById("lives");
+const lessonBox = document.getElementById("lessonBox");
+
+const ground = 232;
+let running = false, gameOver = false;
+let frame = 0, score = 0, crystals = 0, level = 1, lives = 3;
+let speed = 5, obstacleTimer = 0, crystalTimer = 0;
+let animationId = 0, lastTime = 0, invincible = 0;
+let particles = [];
+let obstacles = [], gems = [];
+
+const player = { x: 90, y: ground - 48, width: 45, height: 48, velocity: 0, onGround: true };
+
+let bestScore = 0, totalCrystals = 0;
+try {
+  bestScore = Number(localStorage.getItem("dipakBest") || 0);
+  totalCrystals = Number(localStorage.getItem("dipakCrystals") || 0);
+} catch (e) {}
+document.getElementById("bestScore").textContent = bestScore;
+document.getElementById("totalCrystals").textContent = totalCrystals;
+
+const achievements = [
+  ["First Flight", 40],
+  ["Quick Thinker", 100],
+  ["Robo Runner", 220],
+  ["Crystal Legend", 400]
+];
+
+const obstacleFacts = [
+  "Oops! Robots use distance sensors to avoid bumps. Ultrasonic sensors measure distance with sound echoes.",
+  "Ouch! Real self-driving cars combine cameras, radar and LiDAR so one sensor can cover for another.",
+  "Bonk! Robots need a control loop: read sensor, decide, act, repeat. Many times every second.",
+  "Boing! Obstacle avoidance is a classic robotics problem: stop, turn or go around."
+];
+const crystalFacts = [
+  "Shiny! Batteries store energy as chemical power and release it as electricity when a robot moves.",
+  "Nice grab! Solar panels turn light into electricity, which can help a solar-assisted robot recharge.",
+  "Sparkle! Sensors turn real-world signals into numbers that code can read.",
+  "Ding! A Raspberry Pi is a tiny computer. This dino's brain works kind of the same way!"
+];
+const robotLessons = [
+  "Did you know? Motors often need a motor driver, because Arduino pins can't supply enough current.",
+  "Did you know? OpenCV helps robots see by processing camera frames one at a time.",
+  "Did you know? 3D printers build objects layer by layer, one thin slice at a time.",
+  "Did you know? A servo turns to an exact angle, which is why robot arms use them."
+];
+function setLesson(text) { lessonBox.innerHTML = "<b>Robot Lesson:</b> " + text; }
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+function updateAchievements() {
+  const box = document.getElementById("badges");
+  box.innerHTML = "";
+  achievements.forEach(([name, pts]) => {
+    const b = document.createElement("span");
+    b.className = "badge" + (bestScore >= pts ? " unlocked" : "");
+    b.textContent = (bestScore >= pts ? "✓ " : "🔒 ") + name;
+    box.appendChild(b);
+  });
+}
+
+function drawBackground() {
+  const g = ctx.createLinearGradient(0, 0, 0, 290);
+  g.addColorStop(0, "#14283e");
+  g.addColorStop(1, "#080f1b");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 900, 290);
+  for (let i = 0; i < 35; i++) {
+    ctx.fillStyle = "rgba(255,255,255,.4)";
+    ctx.fillRect((i * 97 - frame * .3 + 900) % 900, (i * 43) % 175, 2, 2);
+  }
+  ctx.fillStyle = "#17283b";
+  ctx.fillRect(0, ground, 900, 58);
+  ctx.strokeStyle = "#cbd7e4";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, ground); ctx.lineTo(900, ground); ctx.stroke();
+  ctx.fillStyle = "rgba(213,219,228,.3)";
+  for (let i = 0; i < 12; i++) {
+    ctx.fillRect((i * 100 - frame * speed * .7 + 900) % 900, ground + 25, 38, 3);
+  }
+}
+
+function drawPlayer() {
+  if (invincible > 0 && Math.floor(invincible / 4) % 2 === 0) return;
+  ctx.fillStyle = "#9eafc2";
+  ctx.fillRect(player.x + 5, player.y + 23, 36, 25);
+  ctx.fillStyle = "#dce3ec";
+  ctx.fillRect(player.x, player.y - 7, 46, 31);
+  ctx.strokeStyle = "#71849a"; ctx.lineWidth = 3;
+  ctx.strokeRect(player.x, player.y - 7, 46, 31);
+  ctx.fillStyle = "#15283d";
+  ctx.fillRect(player.x + 10, player.y + 3, 6, 7);
+  ctx.fillRect(player.x + 29, player.y + 3, 6, 7);
+  ctx.fillStyle = "#9eafc2";
+  ctx.fillRect(player.x + 8, player.y + 46, 10, 7);
+  ctx.fillRect(player.x + 29, player.y + 46, 10, 7);
+  ctx.fillStyle = ACC;
+  ctx.fillRect(player.x + 19, player.y - 17, 3, 10);
+  ctx.beginPath(); ctx.arc(player.x + 20, player.y - 19, 4, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawGem(gem) {
+  ctx.save();
+  ctx.translate(gem.x, gem.y);
+  ctx.rotate(Math.sin(frame / 12) * .12);
+  ctx.shadowColor = ACC; ctx.shadowBlur = 15;
+  ctx.fillStyle = ACC;
+  ctx.beginPath();
+  ctx.moveTo(0, -13); ctx.lineTo(10, 0); ctx.lineTo(0, 13); ctx.lineTo(-10, 0);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function spawnParticles(x, y, color) {
+  for (let i = 0; i < 12; i++) {
+    particles.push({ x, y, vx: (Math.random() - .5) * 6, vy: (Math.random() - .8) * 6, life: 30, color });
+  }
+}
+function drawParticles() {
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += .3; p.life--;
+    ctx.globalAlpha = Math.max(p.life / 30, 0);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 4, 4);
+  });
+  ctx.globalAlpha = 1;
+  particles = particles.filter(p => p.life > 0);
+}
+
+function collision(a, b) {
+  return a.x + 6 < b.x + b.width && a.x + a.width - 6 > b.x &&
+         a.y + 7 < b.y + b.height && a.y + a.height - 3 > b.y;
+}
+
+function jump() {
+  if (running && player.onGround) {
+    player.velocity = -13;
+    player.onGround = false;
+    SFX.jump();
+  }
+}
+
+function updateHUD() {
+  scoreDisplay.textContent = score;
+  crystalDisplay.textContent = crystals;
+  levelDisplay.textContent = level;
+  livesDisplay.textContent = lives;
+}
+
+function gameLoop(time = 0) {
+  if (!running) return;
+  const delta = lastTime ? Math.min((time - lastTime) / 16.67, 2) : 1;
+  lastTime = time;
+  frame++;
+  if (invincible > 0) invincible--;
+
+  drawBackground();
+
+  player.velocity += .66 * delta;
+  player.y += player.velocity * delta;
+  if (player.y >= ground - player.height) {
+    player.y = ground - player.height;
+    player.velocity = 0;
+    player.onGround = true;
+  }
+
+  obstacleTimer += delta;
+  crystalTimer += delta;
+
+  if (obstacleTimer > Math.max(39, 83 - level * 3)) {
+    const h = 28 + Math.random() * 30;
+    const w = 19 + Math.random() * 15;
+    obstacles.push({ x: 920, y: ground - h, width: w, height: h });
+    obstacleTimer = 0;
+  }
+  if (crystalTimer > 93) {
+    gems.push({ x: 920, y: 125 + Math.random() * 55, width: 20, height: 26 });
+    crystalTimer = 0;
+  }
+
+  obstacles.forEach(o => {
+    o.x -= speed * delta;
+    ctx.fillStyle = "#8496aa";
+    ctx.fillRect(o.x, o.y, o.width, o.height);
+    ctx.fillStyle = "#dce3ec";
+    ctx.fillRect(o.x + 4, o.y + 5, 5, 5);
+    if (invincible <= 0 && !o.hit && collision(player, o)) {
+      o.hit = true;
+      spawnParticles(player.x + 20, player.y + 20, "#ef476f");
+      SFX.hit();
+      lives--;
+      invincible = 90;
+      setLesson(pick(obstacleFacts));
+      updateHUD();
+      if (lives <= 0) { endGame(); return; }
+    }
+  });
+  obstacles = obstacles.filter(o => o.x + o.width > 0 && !o.hit);
+
+  gems.forEach(g => {
+    g.x -= speed * delta;
+    drawGem(g);
+    if (!g.collected && collision(player, g)) {
+      g.collected = true;
+      crystals++;
+      spawnParticles(g.x, g.y, ACC);
+      SFX.crystal();
+      setLesson(pick(crystalFacts));
+      updateHUD();
+    }
+  });
+  gems = gems.filter(g => g.x > -25 && !g.collected);
+
+  if (frame % 5 === 0) score++;
+  level = Math.floor(score / 100) + 1;
+  speed = Math.min(5 + (level - 1) * .65, 10);
+
+  if (frame % 5 === 0) updateHUD();
+  drawPlayer();
+  drawParticles();
+
+  if (running) animationId = requestAnimationFrame(gameLoop);
+}
+
+function endGame() {
+  if (!running) return;
+  running = false;
+  gameOver = true;
+  cancelAnimationFrame(animationId);
+  SFX.gameover();
+
+  bestScore = Math.max(bestScore, score);
+  totalCrystals += crystals;
+  try {
+    localStorage.setItem("dipakBest", bestScore);
+    localStorage.setItem("dipakCrystals", totalCrystals);
+  } catch (e) {}
+
+  document.getElementById("bestScore").textContent = bestScore;
+  document.getElementById("totalCrystals").textContent = totalCrystals;
+  updateAchievements();
+  updateHUD();
+
+  ctx.fillStyle = "rgba(5,10,18,.82)";
+  ctx.fillRect(0, 0, 900, 290);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#f7f8fb";
+  ctx.font = "800 40px Arial";
+  ctx.fillText("GAME OVER, ROBO-FRIEND!", 450, 110);
+  ctx.fillStyle = ACC;
+  ctx.font = "20px Arial";
+  ctx.fillText("Score: " + score + "   Crystals: " + crystals, 450, 152);
+  ctx.fillStyle = "#d5dbe4";
+  ctx.font = "15px Arial";
+  ctx.fillText("Press Restart and beat your personal best!", 450, 190);
+  ctx.textAlign = "left";
+  setLesson("Game over! Real robots fail too. Every failed test teaches the engineer something new. 🛠️");
+}
+
+function resetGame() {
+  running = false; gameOver = false;
+  cancelAnimationFrame(animationId);
+  frame = 0; score = 0; crystals = 0; level = 1; speed = 5; lives = 3;
+  obstacleTimer = 0; crystalTimer = 0; lastTime = 0; invincible = 0;
+  obstacles = []; gems = []; particles = [];
+  player.y = ground - player.height; player.velocity = 0; player.onGround = true;
+  updateHUD();
+  drawBackground();
+  drawPlayer();
+  ctx.fillStyle = "#e8edf4";
+  ctx.textAlign = "center";
+  ctx.font = "bold 22px Arial";
+  ctx.fillText("PRESS START TO ENTER THE LAB", 450, 85);
+  ctx.font = "15px Arial";
+  ctx.fillStyle = "#8997a9";
+  ctx.fillText("Jump over bugs, collect crystals, learn robotics!", 450, 115);
+  ctx.textAlign = "left";
+}
+
+function startGame() {
+  if (running) return;
+  if (gameOver) resetGame();
+  running = true;
+  lastTime = 0;
+  setLesson(pick(robotLessons));
+  animationId = requestAnimationFrame(gameLoop);
+}
+
+document.getElementById("startBtn").addEventListener("click", startGame);
+document.getElementById("jumpBtn").addEventListener("click", jump);
+document.getElementById("restartBtn").addEventListener("click", () => { SFX.click(); resetGame(); });
+canvas.addEventListener("pointerdown", () => {
+  if (!running && !gameOver) startGame(); else jump();
+});
+resetGame();
+updateAchievements();
+
+/* ---------- ROBOT QUIZ ---------- */
+const questions = [
+  { q: "What does an ultrasonic sensor use to measure distance?", opts: ["Light beams", "Sound echoes", "Magnets", "Heat"], a: 1,
+    fact: "It sends a sound pulse and times the echo. 🔊" },
+  { q: "Why do motors often need a motor driver?", opts: ["To make them spin faster", "Arduino pins can't supply enough current", "To change colour", "To store data"], a: 1,
+    fact: "The driver lets a small controller safely power bigger motors. ⚡" },
+  { q: "What is OpenCV used for?", opts: ["Printing 3D parts", "Making robots see with cameras", "Charging batteries", "Playing music"], a: 1,
+    fact: "OpenCV processes camera images so robots can spot objects. 👀" },
+  { q: "How does a 3D printer build an object?", opts: ["One big block at once", "Layer by layer", "By melting the room", "By magic 🪄"], a: 1,
+    fact: "Each thin layer sticks to the one below it. 🧱" },
+  { q: "What is a Raspberry Pi?", opts: ["A pie recipe", "A tiny computer", "A type of sensor", "A battery"], a: 1,
+    fact: "It's a small, cheap computer that runs code and controls hardware. 💻" },
+  { q: "What is a servo?", opts: ["A motor that turns to an exact angle", "A type of battery", "A tiny speaker", "A kind of LED"], a: 0,
+    fact: "Servos are perfect for robot arms, legs and heads. 🦾" }
+];
+let qIndex = 0, quizScore = 0, answered = false;
+const quizQ = document.getElementById("quizQ");
+const quizOpts = document.getElementById("quizOpts");
+const quizFeedback = document.getElementById("quizFeedback");
+const quizScoreEl = document.getElementById("quizScore");
+const quizBar = document.getElementById("quizBar");
+const nextBtn = document.getElementById("nextQ");
+
+function showQuestion() {
+  answered = false;
+  nextBtn.disabled = true;
+  const item = questions[qIndex];
+  quizQ.textContent = `Q${qIndex + 1} of ${questions.length}. ${item.q}`;
+  quizOpts.innerHTML = "";
+  quizFeedback.textContent = "";
+  quizBar.style.width = (qIndex / questions.length) * 100 + "%";
+  item.opts.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.textContent = opt;
+    b.addEventListener("click", () => answer(i, b));
+    quizOpts.appendChild(b);
+  });
+  nextBtn.textContent = qIndex === questions.length - 1 ? "See Results 🏆" : "Next Question →";
+}
+
+function answer(i, btn) {
+  if (answered) return;
+  answered = true;
+  const item = questions[qIndex];
+  const buttons = quizOpts.querySelectorAll("button");
+  if (i === item.a) {
+    btn.classList.add("right");
+    quizScore++;
+    quizFeedback.textContent = "Correct! " + item.fact;
+    SFX.correct();
+  } else {
+    btn.classList.add("wrong");
+    buttons[item.a].classList.add("right");
+    quizFeedback.textContent = "Not quite. " + item.fact;
+    SFX.wrong();
+  }
+  quizScoreEl.textContent = `Score: ${quizScore} / ${questions.length}`;
+  nextBtn.disabled = false;
+}
+
+function showResults() {
+  quizBar.style.width = "100%";
+  const pct = quizScore / questions.length;
+  const msg = pct === 1 ? "Perfect! You're a robot genius! 🧠🏆"
+    : pct >= .5 ? "Great job! Keep building and you'll master it. 🔧"
+    : "Good start! Every robot begins with a few bugs. Try again! 🐛";
+  quizBody.innerHTML = `<div class="quiz-result"><h3>${quizScore} / ${questions.length}</h3><p style="color:var(--silver);margin:12px 0 20px">${msg}</p><button class="filter-btn active" id="replayQuiz">Play Again ↻</button></div>`;
+  document.getElementById("replayQuiz").addEventListener("click", () => {
+    qIndex = 0; quizScore = 0;
+    quizBody.innerHTML = originalQuizHTML;
+    rebindQuiz();
+    showQuestion();
+    quizScoreEl.textContent = "Score: 0";
+  });
+  SFX.win();
+}
+
+const quizBody = document.getElementById("quizBody");
+const originalQuizHTML = quizBody.innerHTML;
+function rebindQuiz() {
+  document.getElementById("nextQ").addEventListener("click", onNext);
+}
+function onNext() {
+  SFX.click();
+  if (qIndex === questions.length - 1) { showResults(); return; }
+  qIndex++;
+  showQuestion();
+}
+rebindQuiz();
+showQuestion();
+
+/* ---------- KONAMI CODE CONFETTI ---------- */
+const konami = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
+let konamiPos = 0;
+function confetti() {
+  const colors = ["#ffd166", "#06d6a0", "#ef476f", "#9dbbd7", "#c77dff"];
+  for (let i = 0; i < 120; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = (2 + Math.random() * 2) + "s";
+    c.style.animationDelay = Math.random() * .5 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4500);
+  }
+  SFX.win();
+  toast("🎉 Cheat code unlocked! You're a true robot hacker!");
+}
+document.addEventListener("keydown", e => {
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (key === konami[konamiPos]) {
+    konamiPos++;
+    if (konamiPos === konami.length) { konamiPos = 0; confetti(); }
+  } else {
+    konamiPos = key === konami[0] ? 1 : 0;
+  }
+});
+
+/* ---------- KEYBOARD SHORTCUTS ---------- */
+document.addEventListener("keydown", e => {
+  if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if (e.key === "Escape") closeModal();
+  if (e.key.toLowerCase() === "m" && !e.ctrlKey && !e.metaKey) toggleSound();
+  if (e.key.toLowerCase() === "t" && !e.ctrlKey && !e.metaKey) document.getElementById("themeBtn").click();
+});
+
+/* ---------- GAME KEYBOARD ---------- */
+document.addEventListener("keydown", e => {
+  if (e.code === "Space" || e.code === "ArrowUp") {
+    if (["INPUT", "TEXTAREA", "BUTTON"].includes(document.activeElement.tagName)) return;
+    e.preventDefault();
+    if (!running && !gameOver) startGame(); else jump();
+  }
+});
+</script>
+</body>
+</html>
